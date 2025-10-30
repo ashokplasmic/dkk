@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Liver Analysis Project</title>
+  <link rel="icon" href="im/download.png" />
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #920b0b;
+      color: white;
+    }
+    header {
+      background-color: #7d0909;
+      padding: 20px;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 36px;
+      font-family: 'Times New Roman', Times, serif;
+    }
+    nav {
+      background-color: #660707;
+      padding: 10px;
+      text-align: center;
+    }
+    nav a {
+      color: white;
+      margin: 0 15px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    nav a:hover {
+      text-decoration: underline;
+    }
+    .container {
+      padding: 40px;
+      text-align: center;
+    }
+    table {
+      margin: 30px auto;
+      border-collapse: collapse;
+      width: 60%;
+      background-color: #fff;
+      color: #000;
+    }
+    table th, table td {
+      padding: 12px;
+      border: 1px solid #ccc;
+      text-align: center;
+    }
+    .color-box {
+      width: 40px;
+      height: 20px;
+      display: inline-block;
+      border: 1px solid #000;
+    }
+    footer {
+      background-color: #5a0505;
+      padding: 15px;
+      text-align: center;
+      font-size: 14px;
+      color: white;
+    }
+    input[type="color"] {
+      margin-right: 10px;
+      height: 30px;
+      width: 50px;
+      vertical-align: middle;
+    }
+    #notFoundMsg {
+      margin-top: 10px;
+      color: yellow;
+      display: none;
+    }
+    .section-divider {
+      background-color: #7d0909;
+      padding: 15px;
+      text-align: center;
+      font-size: 22px;
+      color: #fff;
+      margin-top: 40px;
+    }
+    .lab-card, .hospital-card, .info-card {
+      background-color: #fff;
+      color: #000;
+      padding: 20px;
+      margin: 20px auto;
+      border-radius: 10px;
+      max-width: 700px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+    .lab-card h2, .hospital-card h2, .info-card h2 {
+      color: #920b0b;
+      margin-top: 0;
+    }
+    .sidebar {
+      width: 220px;
+      background-color: #5a0505;
+      padding: 20px;
+      float: left;
+      height: 100%;
+      color: white;
+    }
+    .sidebar ul {
+      list-style: none;
+      padding: 0;
+    }
+    .sidebar ul li {
+      margin: 10px 0;
+    }
+    .sidebar ul li a {
+      color: white;
+      text-decoration: none;
+    }
+    .main-content {
+      margin-left: 240px;
+      padding: 30px;
+    }
+  </style>
+  <script>
+    function sortTableByClosestColor() {
+      const inputColor = document.getElementById("colorInput").value.toLowerCase();
+      function hexToRgb(hex) {
+        const bigint = parseInt(hex.slice(1), 16);
+        return [(bigint >> 16) & 255, (bigint >> 8) & 255, bigint & 255];
+      }
+      function colorDistance(rgb1, rgb2) {
+        return Math.sqrt(
+          Math.pow(rgb1[0] - rgb2[0], 2) +
+          Math.pow(rgb1[1] - rgb2[1], 2) +
+          Math.pow(rgb1[2] - rgb2[2], 2)
+        );
+      }
+      const targetRGB = hexToRgb(inputColor);
+      const table = document.getElementById("liverTable");
+      const rows = Array.from(table.rows).slice(1);
+      let closestDistance = Infinity;
+      rows.forEach(row => {
+        const box = row.cells[1].querySelector('.color-box');
+        const bgColor = getComputedStyle(box).backgroundColor;
+        const rgb = bgColor.match(/\d+/g).map(Number);
+        const distance = colorDistance(rgb, targetRGB);
+        if (distance < closestDistance) closestDistance = distance;
+        row.dataset.distance = distance;
+      });
+      let found = false;
+      rows.forEach(row => {
+        if (parseFloat(row.dataset.distance) === closestDistance && closestDistance <= 50) {
+          row.style.display = "";
+          found = true;
+        } else {
+          row.style.display = "none";
+        }
+      });
+      document.getElementById("notFoundMsg").style.display = found ? "none" : "block";
+    }
+  </script>
+</head>
+
+<body>
+  <header>
+    <h1>Liver Analysis</h1>
+  </header>
+  <nav>
+    <a href="#liver">Liver</a>
+    <a href="#diabetes">Diabetes</a>
+    <a href="#cancer">Cancer</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <!-- Liver Analysis Section -->
+  <div id="liver" class="container">
+    <h2>Liver Function Analysis</h2>
+    <label for="colorInput">Choose a color to sort by:</label>
+    <input type="color" id="colorInput" value="#ffffff">
+    <button onclick="sortTableByClosestColor()">Sort by Closest Color</button>
+    <div id="notFoundMsg">No close color match found in the table.</div>
+    <table id="liverTable">
+      <tr>
+        <th>Indicator</th>
+        <th>Color</th>
+        <th>Diseases</th>
+        <th>Health Diets</th>
+      </tr>
+      <tr>
+        <td>Glucosa</td>
+        <td><span class="color-box" style="background-color: #421913;"></span></td>
+        <td>Diabetes, Renal Glycosuria</td>
+        <td><a href="#diabetes">Check</a></td>
+      </tr>
+      <tr>
+        <td>Leukozyten</td>
+        <td><span class="color-box" style="background-color: #8c7096;"></span></td>
+        <td>Cancer</td>
+        <td><a href="#cancer">Check</a></td>
+      </tr>
+      <tr>
+        <td>Bilirubine</td>
+        <td><span class="color-box" style="background-color: #a47f7b;"></span></td>
+        <td>Jaundice</td>
+        <td>Check</td>
+      </tr>
+      <tr>
+        <td>Bilirubin (Normal)</td>
+        <td><span class="color-box" style="background-color: #FFFDD0;"></span></td>
+        <td>None (Normal)</td>
+        <td>-</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="container">
+    <h2>About the Project</h2>
+    <p>This project is a web-based application designed to analyze liver function using urine test strips. The system interprets the color codes from test strips, compares them to standard liver health indicators, and displays the results online in a user-friendly format.</p>
+  </div>
+
+  <!-- Diabetes Section -->
+  <div class="section-divider" id="diabetes">Diabetes Care</div>
+
+  <div class="container">
+    <h2>Diabetes Diagnosing Labs in Tamil Nadu</h2>
+    <div class="lab-card">
+      <h2>Apollo Diagnostics - Chennai</h2>
+      <p>Apollo Diagnostics provides advanced testing facilities in Chennai, including HbA1c, fasting/postprandial blood sugar, and comprehensive diabetes care packages.</p>
+    </div>
+    <div class="lab-card">
+      <h2>Thyrocare Diabetes Lab - Coimbatore</h2>
+      <p>Thyrocare offers affordable diabetes check-up packages in Coimbatore with blood sugar monitoring, lipid profile, and kidney function tests.</p>
+    </div>
+    <div class="lab-card">
+      <h2>Dr. Lal PathLabs - Madurai</h2>
+      <p>Provides specialized diabetes testing, continuous glucose monitoring, and early complication screening.</p>
+    </div>
+  </div>
+
+  <div class="container">
+    <h2>Diabetes Health Diet & Guidance</h2>
+    <div class="info-card">
+      <h2>Recommended Diet</h2>
+      <ul>
+        <li>Eat balanced meals with controlled portions.</li>
+        <li>Include fresh fruits and vegetables.</li>
+        <li>Choose lean proteins and whole grains.</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h2>Foods to Avoid</h2>
+      <ul>
+        <li>Avoid sugary drinks, sweets, and fried food.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Cancer Section -->
+  <div class="section-divider" id="cancer">Cancer Care</div>
+
+  <div class="container">
+    <h2>Cancer Diagnosing Lab Centers in India</h2>
+    <div class="lab-card">
+      <h2>Apollo Diagnostics</h2>
+      <p>Offers advanced cancer detection tests, including liver function and biopsy analysis.</p>
+    </div>
+    <div class="lab-card">
+      <h2>Dr. Lal PathLabs</h2>
+      <p>Provides cancer screening, tumor markers, and liver profile testing.</p>
+    </div>
+  </div>
+
+  <div class="container">
+    <h2>Cancer Treatment Hospitals in Tamil Nadu</h2>
+    <div class="hospital-card">
+      <h2>Apollo Cancer Centre, Chennai</h2>
+      <p>Leading cancer hospital offering advanced oncology treatments.</p>
+    </div>
+    <div class="hospital-card">
+      <h2>Adyar Cancer Institute, Chennai</h2>
+      <p>Pioneer institution in cancer research and affordable therapies since 1954.</p>
+    </div>
+  </div>
+
+  <div class="container">
+    <h2>Liver Cancer Health Diet & Guidance</h2>
+    <div class="info-card">
+      <h2>Recommended Diet</h2>
+      <ul>
+        <li>Eat small, frequent meals that are easy to digest.</li>
+        <li>Include fruits like papaya, apple, and grapes.</li>
+        <li>Prefer lean proteins and whole grains.</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h2>Foods to Avoid</h2>
+      <ul>
+        <li>Avoid oily, fried, and processed foods.</li>
+        <li>Completely avoid alcohol and smoking.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Contact Section -->
+  <div class="section-divider" id="contact">Contact Us</div>
+  <div class="container">
+    <p>Email: dkumaran757@gmail.com</p>
+    <p>Phone: +91-7010759142</p>
+    <p>Address: College, Coimbatore, Tamil Nadu, India.</p>
+  </div>
+
+  <footer>
+    &copy; 2025 Liver Analysis Project. All rights reserved.
+  </footer>
+</body>
+</html>
